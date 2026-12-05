@@ -850,7 +850,7 @@ html,body{background:#f4f8f6;color:#1d2d28}
 
 <section id="festividades" class="page"><div class="page-head"><div><h2>Festividades</h2><p>Convidados, valores e aprovação.</p></div><button id="newFestBtn" class="primary edit-own">+ Nova</button></div><div id="festList" class="cards"></div></section>
 
-<section id="agenda" class="page"><div class="page-head"><div><h2>Agenda da Igreja</h2><p>Compromissos e eventos da Assembleia de Deus Moriah.</p></div><button id="newAgendaBtn" class="primary admin-only">+ Evento</button></div><div class="moriah-agenda-tools"><label>Pesquisar evento<input id="agendaSearch" type="search" placeholder="Nome ou local do evento"></label><label>Ano<select id="agendaYear"><option value="2027" selected>2027 — Planejamento</option><option value="all">Todos os anos</option></select></label><label>Mês<select id="agendaMonth"><option value="all">Todos os meses</option></select></label><label>Período<select id="agendaPeriod"><option value="upcoming">Próximos eventos</option><option value="all">Todos</option><option value="past">Eventos anteriores</option></select></label><button type="button" id="agendaClear" class="secondary">Limpar filtros</button><button type="button" id="agendaPublicLink" class="secondary">Copiar link público</button><button type="button" id="agendaPublicShare" class="secondary">WhatsApp</button><button type="button" id="agendaPrintAnnual" class="primary">🖨️ Calendário anual colorido / PDF</button></div><div id="agendaYearOverview" class="moriah-year-overview" aria-label="Resumo dos meses de 2027"></div><div id="agendaSummary" class="moriah-event-summary" aria-live="polite"></div><div id="agendaList" class="cards moriah-agenda-cards"></div></section>
+<section id="agenda" class="page"><div class="page-head"><div><h2>Agenda da Igreja</h2><p>Compromissos e eventos da Assembleia de Deus Moriah.</p></div><button id="newAgendaBtn" class="primary admin-only">+ Evento</button></div><div class="moriah-agenda-tools"><label>Pesquisar evento<input id="agendaSearch" type="search" placeholder="Nome ou local do evento"></label><label>Ano<select id="agendaYear"><option value="2027" selected>2027 — Planejamento</option><option value="all">Todos os anos</option></select></label><label>Mês<select id="agendaMonth"><option value="all">Todos os meses</option></select></label><label>Período<select id="agendaPeriod"><option value="upcoming">Próximos eventos</option><option value="all">Todos</option><option value="past">Eventos anteriores</option></select></label><button type="button" id="agendaClear" class="secondary">Limpar filtros</button><button type="button" id="agendaPublishAll" class="primary admin-only">Publicar todos os eventos</button><button type="button" id="agendaPublicLink" class="secondary">Copiar link público</button><button type="button" id="agendaPublicShare" class="secondary">WhatsApp</button><button type="button" id="agendaPrintAnnual" class="primary">🖨️ Calendário anual colorido / PDF</button></div><div id="agendaYearOverview" class="moriah-year-overview" aria-label="Resumo dos meses de 2027"></div><div id="agendaPublicationSummary" class="moriah-event-summary admin-only" aria-live="polite"></div><div id="agendaSummary" class="moriah-event-summary" aria-live="polite"></div><div id="agendaList" class="cards moriah-agenda-cards"></div></section>
 
 <section id="escala" class="page"><div class="page-head"><div><h2>Escala Trabalhos Oficiais</h2><p>Terças-feiras do mês.</p></div></div><div class="month-nav"><button id="prevMonth">‹</button><strong id="scaleMonth"></strong><button id="nextMonth">›</button></div><div id="scaleList" class="cards"></div></section>
 
@@ -1094,7 +1094,7 @@ html,body{background:#f4f8f6;color:#1d2d28}
 
 <dialog id="festDlg"><form id="festForm" class="form"><input type="hidden" id="fid"><div class="form-head"><h3>Festividade</h3><button type="button" data-close="festDlg">×</button></div><label>Tema / Nome<input id="fname" required></label><label>Congregação<select id="fcong"></select></label><div class="grid2"><label>Início<input id="fstart" type="date" required></label><label>Fim<input id="fend" type="date" required></label></div><div class="grid2"><label>Pregadores<input id="fpreachers"></label><label>Valor pregadores<input id="fpreacherValue" type="number" step="0.01"></label></div><div class="grid2"><label>Cantores<input id="fsingers"></label><label>Valor cantores<input id="fsingerValue" type="number" step="0.01"></label></div><label>Outros gastos<input id="fexpenses" type="number" step="0.01"></label><label>Observações<textarea id="fnotes"></textarea></label><div class="form-actions"><button type="button" class="secondary" data-close="festDlg">Cancelar</button><button class="primary">Salvar / Aprovação</button></div></form></dialog>
 
-<dialog id="agendaDlg"><form id="agendaForm" class="form"><input type="hidden" id="aid"><div class="form-head"><h3>Evento da Igreja</h3><button type="button" data-close="agendaDlg">×</button></div><label>Evento<input id="aname" required></label><div class="grid2"><label>Data<input id="adate" type="date" required></label><label>Horário<input id="atime" type="time"></label></div><label>Local<input id="alocation"></label><label>Observações<textarea id="anotes"></textarea></label><label><input type="checkbox" id="agendaPublish" style="width:auto"> Publicar na agenda pública (nome, data, horário e local; sem observações)</label><div class="form-actions"><button type="button" id="agendaDeleteBtn" class="danger" style="display:none;margin-right:auto">Excluir</button><button type="button" class="secondary" data-close="agendaDlg">Cancelar</button><button class="primary">Salvar</button></div></form></dialog>
+<dialog id="agendaDlg"><form id="agendaForm" class="form"><input type="hidden" id="aid"><div class="form-head"><h3>Evento da Igreja</h3><button type="button" data-close="agendaDlg">×</button></div><label>Evento<input id="aname" required></label><div class="grid2"><label>Data<input id="adate" type="date" required></label><label>Horário<input id="atime" type="time"></label></div><label>Local<input id="alocation"></label><label>Observações<textarea id="anotes"></textarea></label><label><input type="checkbox" id="agendaPublish" checked style="width:auto"> Publicar na agenda pública (nome, data, horário e local; sem observações)</label><div class="form-actions"><button type="button" id="agendaDeleteBtn" class="danger" style="display:none;margin-right:auto">Excluir</button><button type="button" class="secondary" data-close="agendaDlg">Cancelar</button><button class="primary">Salvar</button></div></form></dialog>
 
 
 <dialog id="visitorDlg"><form id="visitorForm" class="form form-modern-v4"><input type="hidden" id="vid"><div class="form-head"><div><h3>Cadastro de visitante</h3><small>Recepção e acompanhamento</small></div><button type="button" data-close="visitorDlg" aria-label="Fechar">×</button></div>
@@ -1729,8 +1729,16 @@ function moriahAgendaOverview(){
  }).join("");
  el.querySelectorAll("[data-agenda-month]").forEach(btn=>btn.onclick=()=>{$("agendaMonth").value=($("agendaMonth").value===btn.dataset.agendaMonth?"all":btn.dataset.agendaMonth);renderAgenda()});
 }
+let agendaBulkPublishing=false;
+function agendaPublicationStatus(){
+ const year=$("agendaYear").value;
+ const events=state.agenda.filter(a=>year!=="all"&&String(a.date||"").startsWith(year+"-"));
+ const published=events.filter(a=>a.publicado===true).length;
+ $("agendaPublicationSummary").textContent=year==="all"?"Selecione um ano para publicar os eventos.":`${year}: ${events.length} eventos • ${published} marcados como publicados • ${events.length-published} pendentes`;
+ $("agendaPublishAll").disabled=agendaBulkPublishing||!isAdmin()||!permissionFor("agenda","edit")||year==="all"||!events.length;
+}
 function renderAgenda(){
- moriahAgendaSetup();moriahAgendaOverview();
+ moriahAgendaSetup();moriahAgendaOverview();agendaPublicationStatus();
  const l=[...state.agenda].sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.time||"").localeCompare(b.time||""));
  const today=new Date().toLocaleDateString("en-CA");
  const search=($("agendaSearch")?.value||"").trim().toLocaleLowerCase("pt-BR");
@@ -2016,6 +2024,29 @@ window.editFest=id=>{const f=state.festividades.find(x=>x.id===id);if(!f)return;
 window.setFestStatus=async(id,status)=>{await updateDoc(doc(db,"festividades",id),{status,approvedAt:serverTimestamp()});toast(status==="approved"?"Aprovada.":"Reprovada.")};
 
 $("newAgendaBtn").onclick=()=>{$("agendaForm").reset();$("aid").value="";$("agendaDeleteBtn").style.display="none";const y=$("agendaYear")?.value,m=$("agendaMonth")?.value; if(/^\d{4}$/.test(y||""))$("adate").value=y+"-"+(m&&m!=="all"?m:"01")+"-01";openDlg("agendaDlg")};
+$("agendaPublishAll").onclick=async()=>{
+ if(agendaBulkPublishing||!isAdmin()||!permissionFor("agenda","edit"))return;
+ const year=$("agendaYear").value;
+ if(!/^\d{4}$/.test(year))return toast("Selecione um ano.");
+ const events=state.agenda.filter(a=>String(a.date||"").startsWith(year+"-"));
+ if(!events.length)return toast("Nenhum evento neste ano.");
+ if(!confirm(`Publicar todos os ${events.length} eventos de ${year}, inclusive os internos? Nome, data, horário e local ficarão visíveis a qualquer pessoa com o link. Observações não serão publicadas. Confirma?`))return;
+ agendaBulkPublishing=true;agendaPublicationStatus();let completed=0;
+ try{
+  // Pequenos lotes respeitam o limite de leituras das regras do Firestore.
+  for(let i=0;i<events.length;i+=5){
+   const batch=writeBatch(db);
+   for(const a of events.slice(i,i+5)){
+    const data={name:String(a.name??""),date:String(a.date??""),time:String(a.time??""),location:String(a.location??"")};
+    batch.update(doc(db,"agendaRegional",a.id),{...data,publicado:true,updatedAt:serverTimestamp()});
+    batch.set(doc(db,"agendaPublica",a.id),data);
+   }
+   await batch.commit();completed+=Math.min(5,events.length-i);
+  }
+  toast(`${completed} eventos de ${year} publicados com sucesso.`);
+ }catch(err){console.error("Publicação em lote",err);toast(`${completed} de ${events.length} eventos publicados. Falha na publicação; verifique a conexão e as permissões e tente novamente.`)}
+ finally{agendaBulkPublishing=false;agendaPublicationStatus()}
+};
 const agendaPublicURL=()=>new URL('agenda.html',location.href).href;
 $("agendaPublicLink").onclick=async()=>{try{await navigator.clipboard.writeText(agendaPublicURL());toast("Link copiado.")}catch{prompt("Copie o link da agenda:",agendaPublicURL())}};
 $("agendaPublicShare").onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('Agenda oficial AD Moriah: '+agendaPublicURL()),'_blank','noopener,noreferrer');
