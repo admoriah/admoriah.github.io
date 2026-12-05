@@ -1094,7 +1094,7 @@ html,body{background:#f4f8f6;color:#1d2d28}
 
 <dialog id="festDlg"><form id="festForm" class="form"><input type="hidden" id="fid"><div class="form-head"><h3>Festividade</h3><button type="button" data-close="festDlg">×</button></div><label>Tema / Nome<input id="fname" required></label><label>Congregação<select id="fcong"></select></label><div class="grid2"><label>Início<input id="fstart" type="date" required></label><label>Fim<input id="fend" type="date" required></label></div><div class="grid2"><label>Pregadores<input id="fpreachers"></label><label>Valor pregadores<input id="fpreacherValue" type="number" step="0.01"></label></div><div class="grid2"><label>Cantores<input id="fsingers"></label><label>Valor cantores<input id="fsingerValue" type="number" step="0.01"></label></div><label>Outros gastos<input id="fexpenses" type="number" step="0.01"></label><label>Observações<textarea id="fnotes"></textarea></label><div class="form-actions"><button type="button" class="secondary" data-close="festDlg">Cancelar</button><button class="primary">Salvar / Aprovação</button></div></form></dialog>
 
-<dialog id="agendaDlg"><form id="agendaForm" class="form"><input type="hidden" id="aid"><div class="form-head"><h3>Evento da Igreja</h3><button type="button" data-close="agendaDlg">×</button></div><label>Evento<input id="aname" required></label><div class="grid2"><label>Data<input id="adate" type="date" required></label><label>Horário<input id="atime" type="time"></label></div><label>Local<input id="alocation"></label><label>Observações<textarea id="anotes"></textarea></label><div class="form-actions"><button type="button" class="secondary" data-close="agendaDlg">Cancelar</button><button class="primary">Salvar</button></div></form></dialog>
+<dialog id="agendaDlg"><form id="agendaForm" class="form"><input type="hidden" id="aid"><div class="form-head"><h3>Evento da Igreja</h3><button type="button" data-close="agendaDlg">×</button></div><label>Evento<input id="aname" required></label><div class="grid2"><label>Data<input id="adate" type="date" required></label><label>Horário<input id="atime" type="time"></label></div><label>Local<input id="alocation"></label><label>Observações<textarea id="anotes"></textarea></label><div class="form-actions"><button type="button" id="agendaDeleteBtn" class="danger" style="display:none;margin-right:auto">Excluir</button><button type="button" class="secondary" data-close="agendaDlg">Cancelar</button><button class="primary">Salvar</button></div></form></dialog>
 
 
 <dialog id="visitorDlg"><form id="visitorForm" class="form form-modern-v4"><input type="hidden" id="vid"><div class="form-head"><div><h3>Cadastro de visitante</h3><small>Recepção e acompanhamento</small></div><button type="button" data-close="visitorDlg" aria-label="Fechar">×</button></div>
@@ -2015,10 +2015,25 @@ $("festForm").onsubmit=async e=>{e.preventDefault();const id=$("fid").value,exis
 window.editFest=id=>{const f=state.festividades.find(x=>x.id===id);if(!f)return;$("fid").value=id;$("fname").value=f.name||"";fillCongSelect($("fcong"));$("fcong").value=f.congregationId;$("fstart").value=f.start||"";$("fend").value=f.end||"";$("fpreachers").value=f.preachers||"";$("fpreacherValue").value=f.preacherValue||0;$("fsingers").value=f.singers||"";$("fsingerValue").value=f.singerValue||0;$("fexpenses").value=f.expenses||0;$("fnotes").value=f.notes||"";openDlg("festDlg")};
 window.setFestStatus=async(id,status)=>{await updateDoc(doc(db,"festividades",id),{status,approvedAt:serverTimestamp()});toast(status==="approved"?"Aprovada.":"Reprovada.")};
 
-$("newAgendaBtn").onclick=()=>{$("agendaForm").reset();$("aid").value="";const y=$("agendaYear")?.value,m=$("agendaMonth")?.value; if(/^\d{4}$/.test(y||""))$("adate").value=y+"-"+(m&&m!=="all"?m:"01")+"-01";openDlg("agendaDlg")};
+$("newAgendaBtn").onclick=()=>{$("agendaForm").reset();$("aid").value="";$("agendaDeleteBtn").style.display="none";const y=$("agendaYear")?.value,m=$("agendaMonth")?.value; if(/^\d{4}$/.test(y||""))$("adate").value=y+"-"+(m&&m!=="all"?m:"01")+"-01";openDlg("agendaDlg")};
 $("agendaForm").onsubmit=async e=>{e.preventDefault();const id=$("aid").value,data={name:$("aname").value.trim(),date:$("adate").value,time:$("atime").value,location:$("alocation").value.trim(),notes:$("anotes").value.trim(),updatedAt:serverTimestamp()};try{id?await updateDoc(doc(db,"agendaRegional",id),data):await addDoc(collection(db,"agendaRegional"),data);closeDlg("agendaDlg");toast("Evento salvo.")}catch{toast("Somente administrador.")}};
-window.editAgenda=id=>{const a=state.agenda.find(x=>x.id===id);if(!a)return;$("aid").value=id;$("aname").value=a.name||"";$("adate").value=a.date||"";$("atime").value=a.time||"";$("alocation").value=a.location||"";$("anotes").value=a.notes||"";openDlg("agendaDlg")};
+window.editAgenda=id=>{const a=state.agenda.find(x=>x.id===id);if(!a)return;$("aid").value=id;$("aname").value=a.name||"";$("adate").value=a.date||"";$("atime").value=a.time||"";$("alocation").value=a.location||"";$("anotes").value=a.notes||"";$("agendaDeleteBtn").style.display=isAdmin()&&permissionFor("agenda","delete")?"":"none";openDlg("agendaDlg")};
 
+$("agendaDeleteBtn").onclick=async()=>{
+ const id=$("aid").value, a=state.agenda.find(x=>x.id===id);
+ if(!isAdmin()||!permissionFor("agenda","delete"))return toast("Sem permissão para excluir eventos.");
+ if(!id||!a)return toast("Evento não encontrado.");
+ const btn=$("agendaDeleteBtn"), form=$("agendaForm");
+ if(btn.disabled)return;
+ if(!confirm(`Excluir definitivamente o evento "${a.name||"Evento sem nome"}" (${fmt(a.date)})?\nEsta ação não pode ser desfeita.`))return;
+ const controls=[...form.querySelectorAll("button,input,textarea")], previous=controls.map(el=>el.disabled);
+ controls.forEach(el=>el.disabled=true);
+ const dlg=$("agendaDlg"), preventClose=e=>e.preventDefault();
+ dlg.addEventListener("cancel",preventClose);
+ try{await deleteDoc(doc(db,"agendaRegional",id));closeDlg("agendaDlg");toast("Evento excluído com sucesso.")}
+ catch(err){console.error("Falha ao excluir evento",err);toast(err?.code==="permission-denied"?"Sem permissão para excluir este evento.":"Falha ao excluir. Verifique a conexão e tente novamente.")}
+ finally{controls.forEach((el,i)=>el.disabled=previous[i]);dlg.removeEventListener("cancel",preventClose)}
+};
 const exclusoesEmAndamento=new Set();
 window.deleteItem=async(col,id,name)=>{
  const chave=`${col}/${id}`;
