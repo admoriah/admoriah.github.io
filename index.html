@@ -3040,6 +3040,7 @@ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const label={membro:'Membro',congregado:'Congregado',obreiro:'Obreiro',cooperador:'Cooperador'};
 let snapshot=[];let rows=[];let headers=[];let rowIds=[];
 const dt=v=>{if(!v)return '—';try{const d=typeof v==='string'?new Date(v):v?.toDate?.()||new Date(v);return isNaN(d.getTime())?'—':d.toLocaleDateString('pt-BR')}catch{return '—'}};
+const birthDate=v=>{if(typeof v==='string'){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(m){const d=new Date(v+'T00:00:00Z');return !isNaN(d.getTime())&&d.toISOString().slice(0,10)===v?`${m[3]}/${m[2]}/${m[1]}`:'—';}}return dt(v)};
 function currentMembers(){
  // Os cartões de membros são alimentados pelo Firestore. O painel utiliza os mesmos dados
  // através de um evento emitido pelo renderMembers da aplicação principal.
@@ -3062,9 +3063,9 @@ function render(){
  const pending=base.map(m=>({id:m.id,values:[m.memberNumber||'—',m.name||'—',label[m.status]||m.status||'—',[!m.name&&'Nome',!m.phone&&'Telefone',!m.birth&&'Nascimento',!m.sex&&'Sexo',!m.address&&'Endereço',!m.entryDate&&'Data de ingresso'].filter(Boolean).join(', ')]})).filter(r=>r.values[3]);
  rowIds=pending.map(r=>r.id);rows=pending.map(r=>r.values);
  }else{
- headers=['Cadastro','Nome','Situação','Cargo','Telefone','Ingresso'];
+ headers=['Cadastro','Nome','Data de nascimento','Situação','Cargo','Telefone','Ingresso'];
  rowIds=base.map(m=>m.id);
- rows=base.map(m=>[m.memberNumber||'—',m.name||'—',label[m.status]||m.status||'—',m.ministerialRole||'—',m.phone||'—',dt(m.entryDate)]);
+ rows=base.map(m=>[m.memberNumber||'—',m.name||'—',birthDate(m.birth),label[m.status]||m.status||'—',m.ministerialRole||'—',m.phone||'—',dt(m.entryDate)]);
  }
  $('sec14Head').innerHTML='<tr>'+headers.map(h=>'<th>'+safe(h)+'</th>').join('')+'</tr>';
  $('sec14Body').innerHTML=rows.length?rows.map((r,i)=>'<tr>'+r.map((v,j)=>'<td>'+(j<2&&rowIds[i]?'<button type="button" class="sec14-member-link" data-member-id="'+safe(rowIds[i])+'" title="Abrir cadastro do membro">'+safe(v)+'</button>':safe(v))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+headers.length+'">Nenhum registro encontrado para os filtros selecionados.</td></tr>';
