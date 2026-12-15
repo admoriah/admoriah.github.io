@@ -1325,7 +1325,15 @@ function canEdit(){return ["admin","congregacao","secretario"].includes(state.pr
 function ownCong(){return state.profile?.congregationId||""}
 function cname(id){return state.congregacoes.find(c=>c.id===id)?.name||"—"}
 function profileLabel(r){return ({admin:"Administrador",congregacao:"Pastor / Congregação",secretario:"Secretário",consulta:"Consulta"})[r]||r||"—"}
-function clearUnsubs(){pat472Ready=false;state.patrimonio23=[];$("pat23List").replaceChildren();$("pat47Code").value="";s46Reset();f45Reset();ebd44Reset();e42Clear();d41Ready.clear();for(const id of ["membros","obreiros","agenda","escalas24"])state[id]=[];for(const id of ["d41Cards","d41Charts","d41Upcoming"])$(id)?.replaceChildren();state.pastoral35=[];state.tarefas33=[];e33Subscribed=false;e35Subscribed=false;e29Listening=false;e29Entries=[];financeRows=[];state.unsubs.forEach(fn=>{try{fn()}catch{}});state.unsubs=[]}
+// Etapa 48.3: agrupa renderizações globais originadas de snapshots, sem alterar consultas.
+let e483Pending=false,e483Epoch=0;
+function e483Cancel(){e483Epoch++;e483Pending=false;}
+function e483Schedule(){
+ if(e483Pending)return;
+ e483Pending=true;const epoch=e483Epoch;
+ queueMicrotask(()=>{if(epoch!==e483Epoch)return;e483Pending=false;if(state.authUser&&state.profile?.active!==false&&state.profile)renderAll();});
+}
+function clearUnsubs(){e483Cancel();pat472Ready=false;state.patrimonio23=[];$("pat23List").replaceChildren();$("pat47Code").value="";s46Reset();f45Reset();ebd44Reset();e42Clear();d41Ready.clear();for(const id of ["membros","obreiros","agenda","escalas24"])state[id]=[];for(const id of ["d41Cards","d41Charts","d41Upcoming"])$(id)?.replaceChildren();state.pastoral35=[];state.tarefas33=[];e33Subscribed=false;e35Subscribed=false;e29Listening=false;e29Entries=[];financeRows=[];state.unsubs.forEach(fn=>{try{fn()}catch{}});state.unsubs=[]}
 // ETAPA 27: busca local, atalhos e navegação rápida. Não grava nem modifica documentos.
 const e27Modules=[
  ["home","Início"],["aniversarios39","Central de Aniversários"],["tarefas33","Tarefas e responsabilidades"],["pastoral35","Gestão Pastoral"],["membros","Membros"],["obreiros","Obreiros"],["visitantes","Visitantes"],["acompanhamento30","Integração e acompanhamento"],
@@ -1513,10 +1521,10 @@ $("bootstrapBtn").onclick=async()=>{try{const name=$("bootstrapName").value.trim
 
 function sub(name,target,filter=true){
  if(name==="congregacoes"&&!isAdmin()&&ownCong()){
-   const u=onSnapshot(doc(db,"congregacoes",ownCong()),s=>{state[target]=s.exists()?[{id:s.id,...s.data()}]:[];renderAll()},e=>{console.error(e);$("syncState").textContent="● erro"});state.unsubs.push(u);return;
+   const u=onSnapshot(doc(db,"congregacoes",ownCong()),s=>{state[target]=s.exists()?[{id:s.id,...s.data()}]:[];e483Schedule()},e=>{console.error(e);$("syncState").textContent="● erro"});state.unsubs.push(u);return;
  }
  let q=collection(db,name);if(filter&&!isAdmin()&&ownCong())q=query(q,where("congregationId","==",ownCong()));
- const u=onSnapshot(q,s=>{state[target]=s.docs.map(d=>({id:d.id,...d.data()}));d41Mark(target);$("syncState").textContent="● online";renderAll()},e=>{console.error(e);$("syncState").textContent="● erro"});
+ const u=onSnapshot(q,s=>{state[target]=s.docs.map(d=>({id:d.id,...d.data()}));d41Mark(target);$("syncState").textContent="● online";e483Schedule()},e=>{console.error(e);$("syncState").textContent="● erro"});
  state.unsubs.push(u)
 }
 // Portal da Família — integração administrativa isolada (Etapa 40).
