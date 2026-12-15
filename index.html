@@ -759,6 +759,34 @@ html,body{background:#f4f8f6;color:#1d2d28}
 #e42Dlg > .actions:last-child { display:flex; flex-wrap:wrap; gap:10px; padding-top:12px; border-top:1px solid rgba(128,128,128,.25); }
 @media(max-width:480px){ #e42Dlg { padding:18px !important; width:calc(100vw - 24px) !important; max-width:calc(100vw - 24px); } }
 </style>
+
+<style id="moriah42-2">
+/* Etapa 42.2 — identidade visual e navegação sem sobreposição */
+@media screen {
+#app:not(.hidden){height:100vh;height:100dvh;min-height:0!important;padding:0!important;display:flex;flex-direction:column;overflow:hidden;background:#edf2f5}
+#app > .topbar{flex:0 0 auto;position:relative!important;background:#123e35!important;color:white!important;border-bottom:2px solid #d4af57!important}
+#app > .topbar .brand{background:white;border-radius:8px;padding:4px 8px}
+#app > .topbar .sync{color:#fff!important}
+#app > main{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;width:100%;max-width:none!important;box-sizing:border-box;padding:clamp(14px,2.5vw,32px)!important;scrollbar-gutter:stable}
+#app > .bottom-nav{position:relative!important;inset:auto!important;flex:0 0 auto;transform:none!important;width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;background:#123e35!important;opacity:1!important;backdrop-filter:none!important;box-shadow:none!important;border-top:2px solid #d4af57!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))!important;overflow:hidden!important;gap:4px}
+#app > .bottom-nav button{background:transparent!important;color:#fff!important;font-size:24px!important;min-height:60px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;line-height:1.15}
+#app > .bottom-nav button span{font-size:13px!important;font-weight:700!important;color:inherit!important}
+#app > .bottom-nav button.active{background:#28644f!important;color:#f4cd79!important}
+#app > .bottom-nav button:focus-visible{outline:2px solid #f4cd79;outline-offset:-3px}
+#home .stats .stat{background:#185c48!important;border:0!important;color:white!important;box-shadow:0 4px 12px #123e3520!important}
+#home .stats .stat:nth-child(4n+2){background:#204e80!important}
+#home .stats .stat:nth-child(4n+3){background:#805819!important}
+#home .stats .stat:nth-child(4n+4){background:#594387!important}
+#home .stats .stat small,#home .stats .stat strong,#home .stats .stat b,#home .stats .stat span{color:#fff!important}
+#home .stats .stat:before{display:none!important}
+#app .e27-quick button,#app .e27-shortcut{border:1px solid #a9c4b8!important;color:#123e35!important;font-weight:700}
+#app .panel,#app .card{border-color:#c8d8d1!important}
+#app th{background:#123e35!important;color:white!important}
+#app input:not([type=checkbox]):not([type=radio]),#app select,#app textarea{border-color:#9eb7ae}
+@media(max-width:620px){#app > main{padding:12px!important;scrollbar-gutter:auto}#app > .bottom-nav button{font-size:22px!important;min-height:54px!important}#app > .bottom-nav button span{font-size:11px!important}#app > .topbar .brand{padding:2px 4px}}
+}
+@media print{#app:not(.hidden){height:auto!important;overflow:visible!important;display:block!important}#app > main{overflow:visible!important;height:auto!important}#app > .bottom-nav{display:none!important}}
+</style>
 </head>
 <body>
 <div id="toast" class="toast"></div>
