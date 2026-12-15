@@ -4565,4 +4565,30 @@ render();
 
 
 </script>
+
+<script id="e4852-form-validation">
+(()=>{
+ const phones=['e30Phone','cphone','wphone','mphone','vphone'];
+ const money=['f45Amount','finAmount','fpreacherValue','fsingerValue','fexpenses'];
+ const get=id=>document.getElementById(id);
+ function phoneMask(value){
+  const d=value.replace(/\D/g,'');
+  if(!/^[-() 0-9]+$/.test(value)||![10,11].includes(d.length))return value;
+  return `(${d.slice(0,2)}) ${d.slice(2,-4)}-${d.slice(-4)}`;
+ }
+ for(const id of phones){const el=get(id);if(el){el.addEventListener('blur',()=>{el.value=phoneMask(el.value)});}}
+ for(const id of money){const el=get(id);if(el)el.inputMode='decimal';}
+ const forms=new Set(Array.from(document.querySelectorAll('form:not(#loginForm)')).map(f=>f.id));
+ document.addEventListener('submit',e=>{
+  const form=e.target;if(!forms.has(form.id))return;
+  const reject=(el,msg)=>{e.preventDefault();e.stopImmediatePropagation();el.setCustomValidity(msg);el.reportValidity();el.setCustomValidity('');};
+  for(const el of form.querySelectorAll('input[required],textarea[required]')){
+   if(el.willValidate&&['text','textarea','search','tel'].includes(el.type)&&!el.value.trim()){reject(el,'Preencha este campo obrigatório.');return;}
+  }
+  for(const [start,end] of [['ev25Start','ev25End'],['fstart','fend']]){
+   const a=get(start),b=get(end);if(a?.form===form&&b?.form===form&&a.value&&b.value&&b.value<a.value){reject(b,'A data final não pode ser anterior à data inicial.');return;}
+  }
+ },true);
+})();
+</script>
 </body></html>
