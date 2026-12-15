@@ -749,7 +749,17 @@ html,body{background:#f4f8f6;color:#1d2d28}
  #agendaAnnualPrint .ap-foot{font-size:9px;color:#64748b;margin-top:8px;text-align:right}
 }
 </style>
-<style id="d41Style">.d41grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:14px}#home #stats{display:none}#d41Cards button.stat{text-align:left;cursor:pointer;color:inherit;font:inherit;width:100%}#d41Cards button:focus-visible{outline:3px solid #2375ba}.d41box{border:1px solid #b9cde3;border-radius:12px;padding:12px;min-width:0}.d41box h4{margin:0 0 10px}.d41bar{height:9px;background:#dce7f0;border-radius:8px;overflow:hidden}.d41bar i{display:block;height:100%;background:#2375ba}.d41line{margin:9px 0;overflow-wrap:anywhere}#d41Panel input{max-width:100%}</style></head>
+<style id="d41Style">.d41grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:14px}#home #stats{display:none}#d41Cards button.stat{text-align:left;cursor:pointer;color:inherit;font:inherit;width:100%}#d41Cards button:focus-visible{outline:3px solid #2375ba}.d41box{border:1px solid #b9cde3;border-radius:12px;padding:12px;min-width:0}.d41box h4{margin:0 0 10px}.d41bar{height:9px;background:#dce7f0;border-radius:8px;overflow:hidden}.d41bar i{display:block;height:100%;background:#2375ba}.d41line{margin:9px 0;overflow-wrap:anywhere}#d41Panel input{max-width:100%}</style><style id="e42LayoutFix">
+#e42Dlg { box-sizing:border-box; padding:24px !important; width:min(760px,calc(100vw - 32px)) !important; max-width:calc(100vw - 32px); max-height:88vh; overflow:auto; }
+#e42Dlg h2 { margin:0 0 8px; overflow-wrap:anywhere; }
+#e42Dlg > p { margin:0 0 16px; }
+#e42Dlg #e42Tabs { gap:8px; margin-bottom:12px; }
+#e42Dlg #e42Body { padding:12px 0 20px !important; }
+#e42Dlg #e42Body p { margin:0 0 12px; line-height:1.55; }
+#e42Dlg > .actions:last-child { display:flex; flex-wrap:wrap; gap:10px; padding-top:12px; border-top:1px solid rgba(128,128,128,.25); }
+@media(max-width:480px){ #e42Dlg { padding:18px !important; width:calc(100vw - 24px) !important; max-width:calc(100vw - 24px); } }
+</style>
+</head>
 <body>
 <div id="toast" class="toast"></div>
 
