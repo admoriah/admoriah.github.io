@@ -1100,11 +1100,11 @@ html,body{background:#f4f8f6;color:#1d2d28}
 <label>Intercessão<select id="esc24Prayer"><option value="">Não definido</option></select></label>
 <label>Observações / orientações<textarea id="esc24Notes" rows="3" maxlength="2000"></textarea></label><p id="esc24FormStatus" role="status" class="muted"></p><div class="form-actions"><button type="button" class="secondary" data-close="esc24Dlg">Cancelar</button><button type="submit" class="primary">Salvar escala</button></div></form></dialog>
 <dialog id="pat23Dlg"><form id="pat23Form" class="form"><input type="hidden" id="pat23Id"><div class="form-head"><div><h3>Cadastro de patrimônio</h3><small>Registro individual do bem — AD Moriah</small></div><button type="button" data-close="pat23Dlg">×</button></div>
-<div class="grid2"><label>Nº patrimonial (obrigatório)<input id="pat23Number" maxlength="40" required placeholder="Ex.: PAT-0001"></label><label>Categoria<select id="pat23Category"><option>Som e áudio</option><option>Informática</option><option>Móveis</option><option>Instrumentos musicais</option><option>Equipamentos de vídeo</option><option>Climatização</option><option>Construção e instalações</option><option>Utensílios</option><option>Outros</option></select></label></div>
+<div class="grid2"><label>Nº patrimonial (automático)<input id="pat23Number" maxlength="40" readonly placeholder="Gerado ao salvar"></label><label>Categoria<select id="pat23Category"><option>Som e áudio</option><option>Informática</option><option>Móveis</option><option>Instrumentos musicais</option><option>Equipamentos de vídeo</option><option>Climatização</option><option>Construção e instalações</option><option>Utensílios</option><option>Outros</option></select></label></div>
 <label>Descrição do bem<input id="pat23Name" maxlength="150" required placeholder="Ex.: Mesa de som digital"></label>
 <div class="grid2"><label>Marca / modelo<input id="pat23Brand" maxlength="100"></label><label>Nº de série<input id="pat23Serial" maxlength="100"></label></div>
 <div class="grid2"><label>Localização<input id="pat23Location" maxlength="120" placeholder="Ex.: Templo — som"></label><label>Responsável<input id="pat23Keeper" maxlength="120" placeholder="Nome do responsável"></label></div>
-<div class="grid2"><label>Data de aquisição<input id="pat23Date" type="date"></label><label>Valor de aquisição (R$)<input id="pat23Value" type="number" min="0" step="0.01" placeholder="0,00"></label></div>
+<div class="grid2"><label>Data de aquisição<input id="pat23Date" type="date"></label><label>Valor de aquisição (R$)<input id="pat23Value" type="text" inputmode="numeric" maxlength="24" placeholder="R$ 0,00"></label></div>
 <div class="grid2"><label>Estado de conservação<select id="pat23Condition"><option>Novo</option><option>Bom</option><option>Regular</option><option>Necessita reparo</option><option>Inservível</option></select></label><label>Situação<select id="pat23Situation"><option value="ativo">Em uso</option><option value="manutencao">Em manutenção</option><option value="emprestado">Emprestado</option><option value="baixado">Baixado</option></select></label></div>
 <label>Observações<textarea id="pat23Notes" rows="3" maxlength="2000"></textarea></label><p class="muted">Alterações de localização, responsável e situação são registradas no histórico do bem. A baixa não exclui o registro.</p><div id="pat23FormStatus" role="status" class="muted"></div><div class="form-actions"><button type="button" class="secondary" data-close="pat23Dlg">Cancelar</button><button type="submit" class="primary">Salvar patrimônio</button></div></form></dialog>
 <dialog id="min22Dlg"><form id="min22Form" class="form"><input id="min22Id" type="hidden"><div class="form-head"><h3>Cadastro de ministério / departamento</h3><button type="button" data-close="min22Dlg">×</button></div>
@@ -1324,7 +1324,7 @@ function canEdit(){return ["admin","congregacao","secretario"].includes(state.pr
 function ownCong(){return state.profile?.congregationId||""}
 function cname(id){return state.congregacoes.find(c=>c.id===id)?.name||"—"}
 function profileLabel(r){return ({admin:"Administrador",congregacao:"Pastor / Congregação",secretario:"Secretário",consulta:"Consulta"})[r]||r||"—"}
-function clearUnsubs(){state.patrimonio23=[];$("pat23List").replaceChildren();$("pat47Code").value="";s46Reset();f45Reset();ebd44Reset();e42Clear();d41Ready.clear();for(const id of ["membros","obreiros","agenda","escalas24"])state[id]=[];for(const id of ["d41Cards","d41Charts","d41Upcoming"])$(id)?.replaceChildren();state.pastoral35=[];state.tarefas33=[];e33Subscribed=false;e35Subscribed=false;e29Listening=false;e29Entries=[];financeRows=[];state.unsubs.forEach(fn=>{try{fn()}catch{}});state.unsubs=[]}
+function clearUnsubs(){pat472Ready=false;state.patrimonio23=[];$("pat23List").replaceChildren();$("pat47Code").value="";s46Reset();f45Reset();ebd44Reset();e42Clear();d41Ready.clear();for(const id of ["membros","obreiros","agenda","escalas24"])state[id]=[];for(const id of ["d41Cards","d41Charts","d41Upcoming"])$(id)?.replaceChildren();state.pastoral35=[];state.tarefas33=[];e33Subscribed=false;e35Subscribed=false;e29Listening=false;e29Entries=[];financeRows=[];state.unsubs.forEach(fn=>{try{fn()}catch{}});state.unsubs=[]}
 // ETAPA 27: busca local, atalhos e navegação rápida. Não grava nem modifica documentos.
 const e27Modules=[
  ["home","Início"],["aniversarios39","Central de Aniversários"],["tarefas33","Tarefas e responsabilidades"],["pastoral35","Gestão Pastoral"],["membros","Membros"],["obreiros","Obreiros"],["visitantes","Visitantes"],["acompanhamento30","Integração e acompanhamento"],
@@ -2902,10 +2902,10 @@ const pat23Fields=['Number','Category','Name','Brand','Serial','Location','Keepe
 function pat23Safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function subPat23(){
  if(!pat47Allowed())return;
- try{const base=collection(db,'patrimonio');const source=isAdmin()?base:query(base,where('congregationId','==',ownCong()));const unsubscribe=onSnapshot(source,snapshot=>{
-  state.patrimonio23=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+ try{const base=collection(db,'patrimonio');const source=isAdmin()?base:query(base,where('congregationId','==',ownCong()));const unsubscribe=onSnapshot(source,{includeMetadataChanges:true},snapshot=>{
+  state.patrimonio23=snapshot.docs.map(d=>({id:d.id,...d.data()}));pat472Ready=!snapshot.metadata.fromCache;
   $('pat23Status').textContent='● Patrimônio sincronizado com o Firebase.';renderPat23();pat47Resolve();
- },err=>{$('pat23Status').textContent='Não foi possível consultar o patrimônio ('+(err.code||'erro')+'). Confira a regra da coleção patrimonio no Firestore.';console.error('Patrimônio:',err);state.patrimonio23=[];renderPat23();});state.unsubs.push(unsubscribe);
+ },err=>{$('pat23Status').textContent='Não foi possível consultar o patrimônio ('+(err.code||'erro')+'). Confira a regra da coleção patrimonio no Firestore.';console.error('Patrimônio:',err);pat472Ready=false;state.patrimonio23=[];renderPat23();});state.unsubs.push(unsubscribe);
  }catch(err){console.error('Patrimônio:',err);$('pat23Status').textContent='Erro ao iniciar consulta do patrimônio.';}
 }
 function pat23Rows(){const q=$('pat23Search').value.trim().toLocaleLowerCase('pt-BR'),f=$('pat23Filter').value;
@@ -2916,26 +2916,40 @@ function renderPat23(){if(!$('pat23List'))return;const all=state.patrimonio23,ro
  $('pat23Stats').innerHTML=[['Bens cadastrados',all.length],['Em uso',all.filter(x=>(x.situation||'ativo')==='ativo').length],['Em manutenção',all.filter(x=>x.situation==='manutencao').length],['Valor registrado',money(all.reduce((n,x)=>n+Number(x.value||0),0))]].map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
  $('pat23List').innerHTML=rows.length?rows.map(x=>'<article class="panel" style="margin:12px 0"><div class="page-head"><div><h3>'+pat23Safe(x.number)+' — '+pat23Safe(x.name)+'</h3><p>'+pat23Safe(x.category)+' • '+pat23Safe(({ativo:'Em uso',manutencao:'Em manutenção',emprestado:'Emprestado',baixado:'Baixado'})[x.situation]||x.situation||'Em uso')+'</p></div>'+(canEdit()?'<button type="button" class="secondary" data-pat23-edit="'+pat23Safe(x.id)+'">Editar / movimentar</button>':'')+'</div><p><b>Local:</b> '+pat23Safe(x.location||'Não informado')+' • <b>Responsável:</b> '+pat23Safe(x.keeper||'Não informado')+'<br><b>Marca/modelo:</b> '+pat23Safe(x.brand||'—')+' • <b>Nº de série:</b> '+pat23Safe(x.serial||'—')+'<br><b>Conservação:</b> '+pat23Safe(x.condition||'—')+' • <b>Aquisição:</b> '+pat23Safe(x.date?fmt(x.date):'—')+' • <b>Valor:</b> '+money(x.value)+'</p><button type="button" class="secondary" data-pat47-label="'+pat23Safe(x.id)+'">Etiqueta QR Code</button><details><summary>Histórico e observações</summary><p>'+pat23Safe(x.notes||'Sem observações')+'</p><ul>'+pat23History(x)+'</ul></details></article>').join(''):'<div class="panel">Nenhum patrimônio encontrado.</div>';
 }
+let pat472Ready=false,pat472Busy=false;
+function pat472Money(n){return Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+$('pat23Value').addEventListener('input',()=>{const el=$('pat23Value'),digits=el.value.replace(/\D/g,'').slice(0,14);el.value=digits?pat472Money(Number(digits)/100):'';});
 function pat23Open(id=''){
  if(!canEdit())return toast('Sem permissão para editar patrimônio.');
  const x=state.patrimonio23.find(d=>d.id===id)||{};$('pat23Form').reset();$('pat23Id').value=id;
  for(const field of pat23Fields){const key=field[0].toLowerCase()+field.slice(1);if(x[key]!==undefined&&x[key]!==null)$('pat23'+field).value=x[key];}
- $('pat23FormStatus').textContent='';openDlg('pat23Dlg');
+ if(!id)$('pat23Number').value='';
+ if(x.value!==undefined&&x.value!==null)$('pat23Value').value=pat472Money(x.value);
+ $('pat23FormStatus').textContent=id?'':'Número atribuído automaticamente ao salvar.';openDlg('pat23Dlg');
 }
 $('pat23New').onclick=()=>pat23Open();$('pat23Search').oninput=renderPat23;$('pat23Filter').onchange=renderPat23;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pat23-edit]');if(b)pat23Open(b.dataset.pat23Edit);});
 $('pat23Form').onsubmit=async e=>{
- e.preventDefault();if(!canEdit())return;const id=$('pat23Id').value,existing=state.patrimonio23.find(x=>x.id===id);
+ e.preventDefault();if(!canEdit()||pat472Busy)return;const id=$('pat23Id').value,existing=state.patrimonio23.find(x=>x.id===id);
+ if(!pat47Allowed(id?'edit':'create')||!pat472Ready||(id&&!existing))return toast('Aguarde a sincronização e confira suas permissões.');
  const data={};for(const field of pat23Fields){const key=field[0].toLowerCase()+field.slice(1);data[key]=$('pat23'+field).value.trim();}
- data.number=data.number.toUpperCase();data.value=data.value===''?null:Number(data.value);data.congregationId='moriah';data.updatedAt=serverTimestamp();
- if(!data.number||!data.name)return;
- if(state.patrimonio23.some(x=>x.id!==id&&String(x.number||'').toUpperCase()===data.number)){$('pat23FormStatus').textContent='Esse número patrimonial já está em uso. Escolha outro.';return;}
+ data.number=id?existing.number:'';data.value=data.value===''?null:Number(data.value.replace(/\D/g,''))/100;data.congregationId='moriah';data.updatedAt=serverTimestamp();
+ if(!data.name||(id&&!data.number)|| (data.value!==null&&!Number.isFinite(data.value)))return;
+ if(id&&state.patrimonio23.some(x=>x.id!==id&&String(x.number||'').toUpperCase()===String(data.number).toUpperCase())){$('pat23FormStatus').textContent='Esse número patrimonial já está em uso. Escolha outro.';return;}
  const changes=existing?['location','keeper','situation','condition'].filter(k=>String(existing[k]||'')!==String(data[k]||'')).map(k=>({location:'Localização',keeper:'Responsável',situation:'Situação',condition:'Conservação'}[k])+': '+String(existing[k]||'—')+' → '+String(data[k]||'—')):[];
  const history=Array.isArray(existing?.history)?[...existing.history]:[];
  if(changes.length)history.push({date:new Date().toLocaleString('pt-BR'),description:changes.join('; ')});
  data.history=history;$('pat23FormStatus').textContent='Salvando...';
- try{if(id)await updateDoc(doc(db,'patrimonio',id),data);else await addDoc(collection(db,'patrimonio'),{...data,createdAt:serverTimestamp()});closeDlg('pat23Dlg');toast('Patrimônio salvo com sucesso.');}
- catch(err){console.error('Salvar patrimônio:',err);$('pat23FormStatus').textContent='Não foi possível salvar ('+(err.code||'erro')+'). Verifique as permissões do Firebase.';}
+ const btn=$('pat23Form').querySelector('[type=submit]');pat472Busy=true;btn.disabled=true;
+ try{if(id)await updateDoc(doc(db,'patrimonio',id),data);else{
+ const counter=doc(db,'contadores','patrimonio'),ref=doc(collection(db,'patrimonio'));
+ const highest=state.patrimonio23.reduce((n,x)=>{const m=String(x.number||'').trim().match(/^(?:MOR-)?PAT-(\d+)$/i);return m?Math.max(n,Number(m[1])):n;},0);
+ await runTransaction(db,async tx=>{const snap=await tx.get(counter);const previous=snap.exists()?snap.data().ultimoNumero:highest;
+ if(!Number.isSafeInteger(previous)||previous<highest||previous<0||previous>=999999999)throw Error('Contador patrimonial inválido ou desatualizado.');
+ const next=previous+1,number='PAT-'+String(next).padStart(4,'0');
+ tx.set(counter,{ultimoNumero:next});tx.set(ref,{...data,number,createdAt:serverTimestamp()});});e29Log('create',ref);
+ }closeDlg('pat23Dlg');toast('Patrimônio salvo com sucesso.');}
+ catch(err){console.error('Salvar patrimônio:',err);$('pat23FormStatus').textContent='Não foi possível salvar: '+(err.code||err.message||'erro');}finally{pat472Busy=false;btn.disabled=false;}
 };
 function pat23Table(){return [['Número','Descrição','Categoria','Localização','Responsável','Estado','Situação','Aquisição','Valor (R$)','Marca','Série','Observações'],...pat23Rows().map(x=>[x.number,x.name,x.category,x.location,x.keeper,x.condition,x.situation,x.date,x.value??'',x.brand,x.serial,x.notes])];}
 $('pat23Csv').onclick=()=>{const csv='\ufeff'+pat23Table().map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='AD_Moriah_Inventario_Patrimonial.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
