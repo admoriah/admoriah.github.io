@@ -1668,7 +1668,7 @@ function pfRegisterMember(r,index=0){
  date('mbaptism',person.dataBatismo);
  date('mentry',person.dataIngresso);
  const address=[r.endereco,r.numero,r.complemento,r.bairro,r.cidade&&[r.cidade,r.uf].filter(Boolean).join('/'),r.cep&&'CEP '+r.cep].filter(Boolean).join(', ');
- put('maddress',address||r.endereco);
+ put('maddress',(!responsible&&person.endereco)||address||r.endereco);
  const extra=[];
  const add=(label,value)=>{if(value!==undefined&&value!==null&&String(value).trim())extra.push(label+': '+String(value).trim())};
  add('Origem','Portal da Família');add('Solicitação',r.id);add('Responsável',r.responsavel);add('Parentesco',person.parentesco||'Responsável');
@@ -1681,7 +1681,7 @@ function pfRegisterMember(r,index=0){
  add('Dizimista declarado',person.dizimista);add('Contato de emergência',person.contatoEmergencia);add('Telefone de emergência',person.telefoneEmergencia);
  add('Ponto de referência',r.referencia);add('Observações do Portal',person.observacoes);
  if(responsible&&Array.isArray(r.familiares)&&r.familiares.length)add('Familiares declarados',r.familiares.map(f=>[f.nome,f.parentesco].filter(Boolean).join(' (' )+(f.parentesco?')':'')).join('; '));
- if(!responsible)add('Endereço compartilhado','Informado pelo responsável; confirmar antes de salvar');
+ if(!responsible&&!person.endereco)add('Endereço compartilhado','Informado pelo responsável; confirmar antes de salvar');
  put('mnotes',extra.join('\n'));
  toggleMemberRole();
  const notice=$('memberSaveNotice');
